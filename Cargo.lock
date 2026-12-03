@@ -1748,7 +1748,7 @@ dependencies = [
 
 [[package]]
 name = "omnect-cli"
-version = "0.29.4"
+version = "0.29.5"
 dependencies = [
  "actix-web",
  "anyhow",
