@@ -36,6 +36,7 @@ RUN <<EOT
         /usr/bin/e2cp \
         /usr/bin/e2mkdir \
         /usr/bin/mcopy \
+        /usr/bin/mmd \
         /usr/bin/omnect-cli \
         /usr/bin/ssh-keygen \
         /usr/sbin/fdisk \
