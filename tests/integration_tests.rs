@@ -493,6 +493,35 @@ fn assert_no_files_next_to(image: &Path, names: &[&str]) {
 }
 
 #[test]
+fn check_set_device_cert_refuses_key_of_other_cert() {
+    let tr = Testrunner::new(function_name!().split("::").last().unwrap());
+    let image_path = tr.to_pathbuf("testfiles/image.wic");
+    let image_hash = Testrunner::file_hash(&image_path);
+
+    // the chain starts with the intermediate cert, the key is the one of the root ca
+    Command::cargo_bin("omnect-cli")
+        .expect("omnect-cli binary")
+        .arg("identity")
+        .arg("set-device-certificate")
+        .arg("-c")
+        .arg(tr.to_pathbuf("testfiles/test-int-ca_fullchain.pem"))
+        .arg("-k")
+        .arg(tr.to_pathbuf("testfiles/test-ca.key"))
+        .arg("-i")
+        .arg(&image_path)
+        .arg("-d")
+        .arg("my-device-id")
+        .arg("-D")
+        .arg("1")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "CA key does not match the first CA certificate",
+        ));
+    assert_eq!(Testrunner::file_hash(&image_path), image_hash);
+}
+
+#[test]
 fn check_set_device_cert_est() {
     let tr = Testrunner::new(function_name!().split("::").last().unwrap());
     let image_path = tr.to_pathbuf("testfiles/image.wic");

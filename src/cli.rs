@@ -142,10 +142,10 @@ pub enum IdentityConfig {
     },
     /// set certificates in order to support X.509 based DPS provisioning and certificate renewal via EST
     SetDeviceCertificate {
-        /// path to intermediate full-chain-certificate pem file
+        /// path to intermediate full-chain-certificate pem file; it must start with the certificate of the intermediate key
         #[arg(short = 'c', long = "intermediate-full-chain-cert")]
         intermediate_full_chain_cert: PathBuf,
-        /// path to intermediate key pem file
+        /// path to intermediate RSA key pem file (at least 2048 bits)
         #[arg(short = 'k', long = "intermediate-key")]
         intermediate_key: PathBuf,
         /// path to wic image file (optionally compressed with xz, bzip2 or gzip)
@@ -176,10 +176,10 @@ pub enum IdentityConfig {
     },
     /// generate and set bootstrap certificate for edge ca issuance/renewal.
     SetEdgeCaCertificate {
-        /// path to intermediate full-chain-certificate pem file
+        /// path to intermediate full-chain-certificate pem file; it must start with the certificate of the intermediate key
         #[arg(short = 'c', long = "intermediate-full-chain-cert")]
         intermediate_full_chain_cert: PathBuf,
-        /// path to intermediate key pem file
+        /// path to intermediate RSA key pem file (at least 2048 bits)
         #[arg(short = 'k', long = "intermediate-key")]
         intermediate_key: PathBuf,
         /// path to wic image file (optionally compressed with xz, bzip2 or gzip)
