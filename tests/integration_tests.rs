@@ -492,6 +492,53 @@ fn assert_no_files_next_to(image: &Path, names: &[&str]) {
     }
 }
 
+/// Runs set-device-certificate with `chain` and `key`, expects `error` and an unchanged image.
+fn assert_set_device_cert_refused(test_name: &str, chain: &str, key: &str, error: &str) {
+    let tr = Testrunner::new(test_name);
+    let image_path = tr.to_pathbuf("testfiles/image.wic");
+    let image_hash = Testrunner::file_hash(&image_path);
+
+    Command::cargo_bin("omnect-cli")
+        .expect("omnect-cli binary")
+        .arg("identity")
+        .arg("set-device-certificate")
+        .arg("-c")
+        .arg(tr.to_pathbuf(chain))
+        .arg("-k")
+        .arg(tr.to_pathbuf(key))
+        .arg("-i")
+        .arg(&image_path)
+        .arg("-d")
+        .arg("my-device-id")
+        .arg("-D")
+        .arg("1")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(error));
+    assert_eq!(Testrunner::file_hash(&image_path), image_hash);
+}
+
+#[test]
+fn check_set_device_cert_refuses_key_of_other_cert() {
+    // the chain starts with the intermediate cert, the key is the one of the root ca
+    assert_set_device_cert_refused(
+        function_name!().split("::").last().unwrap(),
+        "testfiles/test-int-ca_fullchain.pem",
+        "testfiles/test-ca.key",
+        "CA key does not match the first CA certificate",
+    );
+}
+
+#[test]
+fn check_set_device_cert_refuses_small_key() {
+    assert_set_device_cert_refused(
+        function_name!().split("::").last().unwrap(),
+        "testfiles/test-small-ca.pem",
+        "testfiles/test-small-ca.key",
+        "RSA key has 1024 bits, the minimum is 2048",
+    );
+}
+
 #[test]
 fn check_set_device_cert_est() {
     let tr = Testrunner::new(function_name!().split("::").last().unwrap());
